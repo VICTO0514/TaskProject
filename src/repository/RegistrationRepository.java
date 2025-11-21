@@ -1,0 +1,38 @@
+package repository;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Types;
+
+import model.User;
+import queries.RegistrationQuery;
+
+public class RegistrationRepository {
+	
+	private Connection conn;
+	
+	public RegistrationRepository(Connection conn) {
+		this.conn = conn;
+	}
+
+    public boolean register(User user) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(RegistrationQuery.REGISTER)) {
+
+            stmt.setString(1, user.getUsername());
+            stmt.setString(2, user.getEmail());
+            stmt.setString(3, user.getPasswordHash());
+            stmt.setObject(4, user.getRole());
+            
+            if (user.getOrganizationId() != 0) {
+                stmt.setInt(5, user.getOrganizationId());
+            } 
+            else {
+                stmt.setNull(5, Types.INTEGER);
+            }
+
+            int rows = stmt.executeUpdate();
+            return rows > 0;
+        }
+    }
+}
